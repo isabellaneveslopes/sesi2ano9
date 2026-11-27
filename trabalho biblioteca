@@ -1,1 +1,360 @@
+#include <iostream>
+using namespace std;
 
+int codigoLivro[100];
+char titulo[100][50];
+char autor[100][50];
+int ano[100];
+int quantidade[100];
+int disponivel[100];
+int totalLivros = 0;
+
+int codigoLeitor[100];
+char nome[100][50];
+char contato[100][50];
+int totalLeitores = 0;
+
+int emprestimoLivro[100];
+int emprestimoLeitor[100];
+int emprestimoAtivo[100];
+int totalEmprestimos = 0;
+
+void cadastrarLivro() {
+    if (totalLivros >= 100) {
+        cout << "Limite de livros atingido!\n";
+        return;
+    }
+
+    int codigo;
+    cout << "\nDigite o codigo do livro: ";
+    cin >> codigo;
+
+    for (int i = 0; i < totalLivros; i++) {
+        if (codigoLivro[i] == codigo) {
+            cout << "Codigo ja cadastrado!\n";
+            return;
+        }
+    }
+
+    codigoLivro[totalLivros] = codigo;
+    cin.ignore(1000, '\n');
+
+    cout << "Digite o titulo: ";
+    cin.getline(titulo[totalLivros], 50);
+    cout << "Digite o autor: ";
+    cin.getline(autor[totalLivros], 50);
+    cout << "Digite o ano: ";
+    cin >> ano[totalLivros];
+    cout << "Digite a quantidade: ";
+    cin >> quantidade[totalLivros];
+
+    if (ano[totalLivros] <= 0 || quantidade[totalLivros] <= 0) {
+        cout << "Dados invalidos!\n";
+        return;
+    }
+
+    disponivel[totalLivros] = quantidade[totalLivros];
+    totalLivros++;
+    cout << "\nLivro cadastrado com sucesso!\n";
+}
+
+void listarLivros() {
+    cout << "\n===== LIVROS CADASTRADOS =====\n";
+
+    if (totalLivros == 0) {
+        cout << "Nenhum livro cadastrado.\n";
+        return;
+    }
+
+    for (int i = 0; i < totalLivros; i++) {
+        cout << "\nCodigo: " << codigoLivro[i];
+        cout << "\nTitulo: " << titulo[i];
+        cout << "\nAutor: " << autor[i];
+        cout << "\nAno: " << ano[i];
+        cout << "\nQuantidade: " << quantidade[i];
+        cout << "\nDisponiveis: " << disponivel[i];
+        cout << "\n--------------------------\n";
+    }
+}
+
+void pesquisarLivro() {
+    int codigo;
+    cout << "\nDigite o codigo do livro: ";
+    cin >> codigo;
+
+    for (int i = 0; i < totalLivros; i++) {
+        if (codigoLivro[i] == codigo) {
+            cout << "\nLivro encontrado!";
+            cout << "\nTitulo: " << titulo[i];
+            cout << "\nAutor: " << autor[i];
+            cout << "\nAno: " << ano[i];
+            cout << "\nDisponiveis: " << disponivel[i];
+            return;
+        }
+    }
+
+    cout << "Livro nao encontrado!\n";
+}
+
+void editarLivro() {
+    int codigo;
+    cout << "\nDigite o codigo do livro: ";
+    cin >> codigo;
+
+    for (int i = 0; i < totalLivros; i++) {
+        if (codigoLivro[i] == codigo) {
+            cin.ignore(1000, '\n');
+
+            cout << "Novo titulo: ";
+            cin.getline(titulo[i], 50);
+            cout << "Novo autor: ";
+            cin.getline(autor[i], 50);
+            cout << "Novo ano: ";
+            cin >> ano[i];
+            cout << "Nova quantidade total: ";
+            int novaQuantidade;
+            cin >> novaQuantidade;
+
+            int emprestados = quantidade[i] - disponivel[i];
+
+            if (ano[i] <= 0 || novaQuantidade < emprestados || novaQuantidade <= 0) {
+                cout << "Dados invalidos!\n";
+                return;
+            }
+
+            quantidade[i] = novaQuantidade;
+            disponivel[i] = quantidade[i] - emprestados;
+            cout << "Livro atualizado!\n";
+            return;
+        }
+    }
+
+    cout << "Livro nao encontrado!\n";
+}
+
+void excluirLivro() {
+    int codigo;
+    int posicao = -1;
+
+    cout << "\nDigite o codigo do livro: ";
+    cin >> codigo;
+
+    for (int i = 0; i < totalLivros; i++) {
+        if (codigoLivro[i] == codigo) {
+            posicao = i;
+        }
+    }
+
+    if (posicao == -1) {
+        cout << "Livro nao encontrado!\n";
+        return;
+    }
+
+    if (disponivel[posicao] != quantidade[posicao]) {
+        cout << "Nao pode excluir livro emprestado!\n";
+        return;
+    }
+
+    for (int i = posicao; i < totalLivros - 1; i++) {
+        codigoLivro[i] = codigoLivro[i + 1];
+        ano[i] = ano[i + 1];
+        quantidade[i] = quantidade[i + 1];
+        disponivel[i] = disponivel[i + 1];
+
+        for (int j = 0; j < 50; j++) {
+            titulo[i][j] = titulo[i + 1][j];
+            autor[i][j] = autor[i + 1][j];
+        }
+    }
+
+    totalLivros--;
+    cout << "Livro excluido com sucesso!\n";
+}
+
+void cadastrarLeitor() {
+    if (totalLeitores >= 100) {
+        cout << "Limite de leitores atingido!\n";
+        return;
+    }
+
+    int codigo;
+    cout << "\nDigite o codigo do leitor: ";
+    cin >> codigo;
+
+    for (int i = 0; i < totalLeitores; i++) {
+        if (codigoLeitor[i] == codigo) {
+            cout << "Codigo ja cadastrado!\n";
+            return;
+        }
+    }
+
+    codigoLeitor[totalLeitores] = codigo;
+    cin.ignore(1000, '\n');
+
+    cout << "Digite o nome: ";
+    cin.getline(nome[totalLeitores], 50);
+    cout << "Digite o contato: ";
+    cin.getline(contato[totalLeitores], 50);
+
+    totalLeitores++;
+    cout << "Leitor cadastrado com sucesso!\n";
+}
+
+void listarLeitores() {
+    cout << "\n===== LEITORES CADASTRADOS =====\n";
+
+    if (totalLeitores == 0) {
+        cout << "Nenhum leitor cadastrado.\n";
+        return;
+    }
+
+    for (int i = 0; i < totalLeitores; i++) {
+        cout << "\nCodigo: " << codigoLeitor[i];
+        cout << "\nNome: " << nome[i];
+        cout << "\nContato: " << contato[i];
+        cout << "\n--------------------------\n";
+    }
+}
+
+void registrarEmprestimo() {
+    if (totalEmprestimos >= 100) {
+        cout << "Limite de emprestimos atingido!\n";
+        return;
+    }
+
+    int livro, leitor;
+    int posLivro = -1;
+    int posLeitor = -1;
+
+    cout << "\nCodigo do livro: ";
+    cin >> livro;
+    cout << "Codigo do leitor: ";
+    cin >> leitor;
+
+    for (int i = 0; i < totalLivros; i++) {
+        if (codigoLivro[i] == livro) {
+            posLivro = i;
+        }
+    }
+    for (int i = 0; i < totalLeitores; i++) {
+        if (codigoLeitor[i] == leitor) {
+            posLeitor = i;
+        }
+    }
+
+    if (posLivro == -1) {
+        cout << "Livro nao encontrado!\n";
+        return;
+    }
+    if (posLeitor == -1) {
+        cout << "Leitor nao encontrado!\n";
+        return;
+    }
+    if (disponivel[posLivro] <= 0) {
+        cout << "Livro indisponivel!\n";
+        return;
+    }
+
+    emprestimoLivro[totalEmprestimos] = livro;
+    emprestimoLeitor[totalEmprestimos] = leitor;
+    emprestimoAtivo[totalEmprestimos] = 1;
+    totalEmprestimos++;
+
+    disponivel[posLivro]--;
+    cout << "Emprestimo realizado com sucesso!\n";
+}
+
+void registrarDevolucao() {
+    int livro, leitor;
+
+    cout << "\nCodigo do livro: ";
+    cin >> livro;
+    cout << "Codigo do leitor: ";
+    cin >> leitor;
+
+    for (int i = 0; i < totalEmprestimos; i++) {
+        if (emprestimoLivro[i] == livro &&
+            emprestimoLeitor[i] == leitor &&
+            emprestimoAtivo[i] == 1) {
+
+            for (int j = 0; j < totalLivros; j++) {
+                if (codigoLivro[j] == livro) {
+                    disponivel[j]++;
+                }
+            }
+
+            emprestimoAtivo[i] = 0;
+            cout << "Devolucao realizada com sucesso!\n";
+            return;
+        }
+    }
+
+    cout << "Emprestimo nao encontrado!\n";
+}
+
+void relatorio() {
+    int totalDisponiveis = 0;
+    int totalEmprestados = 0;
+
+    for (int i = 0; i < totalLivros; i++) {
+        totalDisponiveis += disponivel[i];
+        totalEmprestados += quantidade[i] - disponivel[i];
+    }
+
+    cout << "\n===== RELATORIO DA BIBLIOTECA =====\n";
+    cout << "\nQuantidade de livros cadastrados: " << totalLivros;
+    cout << "\nQuantidade de leitores: " << totalLeitores;
+    cout << "\nLivros disponiveis: " << totalDisponiveis;
+    cout << "\nLivros emprestados: " << totalEmprestados;
+
+    cout << "\n\n===== SITUACAO DOS LIVROS =====\n";
+
+    for (int i = 0; i < totalLivros; i++) {
+        cout << "\n" << titulo[i];
+        cout << "\nDisponiveis: " << disponivel[i];
+        cout << "\nEmprestados: " << quantidade[i] - disponivel[i];
+        cout << "\n--------------------------\n";
+    }
+}
+
+int main() {
+    int opcao;
+
+    do {
+        cout << "\n\n================================\n";
+        cout << "       SISTEMA DE BIBLIOTECA\n";
+        cout << "================================\n";
+        cout << "1 - Cadastrar livro\n";
+        cout << "2 - Listar livros\n";
+        cout << "3 - Pesquisar livro\n";
+        cout << "4 - Editar livro\n";
+        cout << "5 - Excluir livro\n";
+        cout << "6 - Cadastrar leitor\n";
+        cout << "7 - Listar leitores\n";
+        cout << "8 - Registrar emprestimo\n";
+        cout << "9 - Registrar devolucao\n";
+        cout << "10 - Gerar relatorio\n";
+        cout << "0 - Sair\n";
+        cout << "================================\n";
+        cout << "Escolha uma opcao: ";
+        cin >> opcao;
+
+        switch (opcao) {
+            case 1: cadastrarLivro(); break;
+            case 2: listarLivros(); break;
+            case 3: pesquisarLivro(); break;
+            case 4: editarLivro(); break;
+            case 5: excluirLivro(); break;
+            case 6: cadastrarLeitor(); break;
+            case 7: listarLeitores(); break;
+            case 8: registrarEmprestimo(); break;
+            case 9: registrarDevolucao(); break;
+            case 10: relatorio(); break;
+            case 0: cout << "Saindo do sistema...\n"; break;
+            default: cout << "Opcao invalida!\n";
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}
